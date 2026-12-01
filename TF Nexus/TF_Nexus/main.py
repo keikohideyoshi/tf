@@ -1,6 +1,7 @@
 import os, sys, json, shutil, subprocess, signal, uuid
 from pathlib import Path
 from rounds import scan
+from commander import Commander
 from pantheon import PANTHEON
 from bookmarks import BookmarkMenu
 from PySide6.QtCore import Qt,QTimer,QSize
@@ -51,15 +52,25 @@ class Window(QMainWindow):
         if cfg.get('position'): self.move(*cfg['position'])
         w=QWidget(); self.setCentralWidget(w); v=QVBoxLayout(w); v.setContentsMargins(24,20,24,20); v.setSpacing(14)
         h=QHBoxLayout(); logo=QLabel(); logo.setPixmap(QIcon(str(ROOT/'assets/portal.svg')).pixmap(58,58)); h.addWidget(logo); titles=QVBoxLayout(); t=QLabel('T F   N E X U S'); t.setObjectName('hero'); titles.addWidget(t); self.subtitle=QLabel('Túlélők Földje alkalmazásközpont'); titles.addWidget(self.subtitle); h.addLayout(titles); h.addStretch(); self.theme=QComboBox(); self.theme.addItems(THEMES); self.theme.setCurrentText(cfg.get('theme','Obsidian')); self.theme.currentTextChanged.connect(self.style); h.addWidget(self.theme); gallery=QPushButton('Témagaléria…'); gallery.clicked.connect(self.gallery); h.addWidget(gallery); self.bg=QCheckBox('Fantasy háttér'); self.bg.setChecked(cfg.get('fantasy',True)); self.bg.toggled.connect(self.style); h.addWidget(self.bg); v.addLayout(h)
+        outer=v; self.split=QSplitter(Qt.Horizontal); outer.addWidget(self.split,1); left=QWidget(); self.split.addWidget(left); v=QVBoxLayout(left); v.setContentsMargins(0,0,0,0)
         h=QHBoxLayout(); self.filter=QComboBox(); self.filter.currentTextChanged.connect(self.refresh); h.addWidget(self.filter); self.query=QLineEdit(); self.query.setPlaceholderText('Alkalmazás keresése…'); self.query.textChanged.connect(self.refresh); h.addWidget(self.query,1); b=QPushButton('+ Új alkalmazás'); b.clicked.connect(self.add); h.addWidget(b); v.addLayout(h)
         self.list=QListWidget(); self.list.setObjectName("appCards"); self.list.setViewMode(QListView.IconMode); self.list.setResizeMode(QListView.Adjust); self.list.setMovement(QListView.Snap); self.list.setWrapping(True); self.list.setSpacing(8); self.list.setGridSize(QSize(290,164)); self.list.setDragDropMode(QAbstractItemView.InternalMove); self.list.setDefaultDropAction(Qt.MoveAction); self.list.model().rowsMoved.connect(self.reorder); self.list.itemDoubleClicked.connect(lambda i:self.launch(self.get(i))); self.list.setContextMenuPolicy(Qt.CustomContextMenu); self.list.customContextMenuRequested.connect(self.menu); v.addWidget(self.list,1)
+        self.commander=Commander(cfg,save,self); self.split.addWidget(self.commander); self.split.setChildrenCollapsible(False); self.split.setStretchFactor(0,1); self.split.setStretchFactor(1,0); self.split.setSizes([max(400,self.width()-cfg.get("commander_width",340)),cfg.get("commander_width",340)]); self.commander.setVisible(cfg.get("commander_visible",True)); self.split.splitterMoved.connect(self.remember_commander)
         self.build_rounds(v)
+        v=outer
         h=QHBoxLayout(); self.status=QLabel('Dupla kattintás: indítás • Jobb kattintás: beállítások'); h.addWidget(self.status,1)
         for name,fn in [('Indítás',self.launch_selected),('Szerkesztés',self.edit_selected),('TF honlap',lambda:self.web('https://www.beholder.hu/')),('Bezárás',self.close)]:
             if name=='TF honlap':
                 self.links(h,'WebHyper','hyper'); self.links(h,'TF Map','map'); self.bookmarks=BookmarkMenu(self,cfg,save); h.addWidget(self.bookmarks)
             b=QPushButton(name); b.clicked.connect(fn); h.addWidget(b)
+        b=QPushButton('Fordulótervező'); b.setCheckable(True); b.setChecked(cfg.get('commander_visible',True)); b.toggled.connect(self.toggle_commander); h.addWidget(b)
         v.addLayout(h); self.categories(); self.style(); self.timer=QTimer(self); self.timer.timeout.connect(self.update_status); self.timer.start(2500)
+    def remember_commander(self,*_):
+        if self.commander.isVisible() and self.split.sizes()[1]>0:cfg["commander_width"]=self.split.sizes()[1]; save()
+    def toggle_commander(self,visible):
+        self.commander.setVisible(visible); cfg["commander_visible"]=visible
+        if visible:self.split.setSizes([max(400,self.width()-cfg.get("commander_width",340)),cfg.get("commander_width",340)])
+        save()
     def links(self,h,name,key):
         b=QToolButton(); b.setText(name); b.setPopupMode(QToolButton.InstantPopup); m=QMenu(b)
         for entry in cfg['links'][key]:
@@ -88,7 +99,8 @@ class Window(QMainWindow):
         c=self.selected_character(); unknown=0; rows=[]
         if c:
             try:rows,unknown=scan(c['folder'],c.get('recursive',True),self.round_cache)
-            except OSError as e:self.round_info.setText(str(e)); return
+            except OSError as e:self.round_info.setText(str(e)); self.commander.update_round(c,None); return
+        self.commander.update_round(c,rows[0] if rows else None)
         limit=self.limit.currentText(); shown=rows if limit=='Összes' else rows[:int(limit)]
         sig=(self.character.currentData(),tuple(shown),unknown,len(rows))
         if sig==self.round_signature:return

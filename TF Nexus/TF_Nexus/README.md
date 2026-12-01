@@ -20,3 +20,11 @@ A TF Analyzer 1.1 kártyáján a Desktop Edition `start.sh` fájlját állítsd 
 A letöltött fordulók táblázatában jobb kattintás → Elemzés a TF Analyzerrel.
 A Nexus a teljes fájlútvonalat `--fordulo` paraméterrel adja át; a már futó Analyzer saját helyi kommunikációja fogadja a kérést. A normál indítás változatlan.
 Meglévő Nexus frissítéséhez zárd be, majd az új csomagból futtasd az `update.sh` fájlt. A konfiguráció megmarad.
+
+## 1.5 – Commander Edition
+A Fordulótervező gombbal nyitható/zárható a jobb oldali panel. A választott karakter legújabb fordulóját követi. A Checklist… ablakban karakterenként felvehetők tárgyazonosítók (vesszővel elválasztva), emlékeztetők és opcionális sárga/zöld minimumok. A banki tartalék külön, zárójelben jelenik meg; a KT készlete nem számít. A pipák új fordulószámnál törlődnek. A zónák a Journal 1.2 adatbázisából származnak. Frissítés: zárd be a Nexust, futtasd az update.sh-t, add meg a régi Nexus könyvtárát. A config.json megmarad. Új függőség nincs.
+
+## 1.5.1 – Commander Edition
+- Tartók tartalmának felismerése (benne/bennük) a saját készletben és bankszéfben.
+- A tartalom összesített mennyisége hozzáadódik az azonos tárgy közvetlen készletéhez. Egységes db kijelzés.
+- A frissítő megőrzi a config.json fájlt és a karakterenkénti checklistet.
