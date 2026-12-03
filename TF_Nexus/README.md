@@ -28,3 +28,9 @@ A Fordulótervező gombbal nyitható/zárható a jobb oldali panel. A választot
 - Tartók tartalmának felismerése (benne/bennük) a saját készletben és bankszéfben.
 - A tartalom összesített mennyisége hozzáadódik az azonos tárgy közvetlen készletéhez. Egységes db kijelzés.
 - A frissítő megőrzi a config.json fájlt és a karakterenkénti checklistet.
+
+## 1.6 – Commander Edition
+- A start.sh minden indításkor ellenőrzi a felhasználói alkalmazásmenü bejegyzését. Rofi: `rofi -show drun`. Az áthelyezett Nexus új útvonalát automatikusan regisztrálja; a regisztráció hibája nem akadályozza az indítást.
+- TF Journal, TF Profile Studio és TF Atlas kártyák saját SVG ikonokkal. Első indításkor egyszeri konfigurációbővítés, a meglévő kártyák útvonalának és sorrendjének megőrzésével. A korábban kézzel létrehozott, alapértelmezett portál ikonos kártyák megkapják az új ikont; egyéb egyedi ikonok megmaradnak.
+- Új kártyák: Szerkesztés → Tallózás → az adott program start.sh fájlja.
+- Frissítés: a régi Nexust bezárva, külön könyvtárba kicsomagolt csomagból futtasd az update.sh-t, és add meg a régi könyvtárat. A konfigurációt nem írja felül. Új függőség nincs.

@@ -1,6 +1,7 @@
 import os, sys, json, shutil, subprocess, signal, uuid
 from pathlib import Path
 from rounds import scan
+from app_migration import migrate
 from commander import Commander
 from pantheon import PANTHEON
 from bookmarks import BookmarkMenu
@@ -37,7 +38,7 @@ class Edit(QDialog):
                 row=QHBoxLayout(); row.addWidget(e); b=QPushButton('Tallózás'); b.clicked.connect(lambda: self.browse()); row.addWidget(b); f.addRow(label,row)
             else: f.addRow(label,e)
         self.enabled=QCheckBox('Engedélyezve'); self.enabled.setChecked(a.get('enabled',True)); f.addRow(self.enabled)
-        self.icon=QComboBox(); self.icon.addItems(['download','file','search','chart','user','coins','portal']); self.icon.setCurrentText(a.get('icon','portal')); f.addRow('Ikon',self.icon)
+        self.icon=QComboBox(); self.icon.addItems(['download','file','search','chart','user','coins','portal','journal','profile-studio','atlas']); self.icon.setCurrentText(a.get('icon','portal')); f.addRow('Ikon',self.icon)
         b=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel); b.accepted.connect(self.accept); b.rejected.connect(self.reject); f.addRow(b)
     def browse(self):
         p,_=QFileDialog.getOpenFileName(self,'Indítószkript',str(Path.home()),'Shell (*.sh);;Minden fájl (*)');
@@ -276,4 +277,5 @@ if __name__=='__main__':
     links=cfg.setdefault("links",{})
     links.setdefault("hyper",[{"name":"Hivatalos WebHyper","url":"https://hyper.pbm.hu/webhyper/"},{"name":"Kuka Hyper","url":"https://kukabetyar.hu/webhyper/"}])
     links.setdefault("map",[{"name":"Erynome térkép","url":"https://erynome.hu/map/"},{"name":"Kukabetyár térkép","url":"https://kukabetyar.hu/tf_map/viewer/"}])
+    if migrate(cfg): save()
     win=Window(); win.show(); sys.exit(app.exec())
